@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>For Srashti</title>
+  <meta name="description" content="A small note, just for you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:      #121116;
+      --bg-soft: #1a1920;
+      --gold:    #c9a876;
+      --gold-dim:#a08656;
+      --gold-glow: rgba(201, 168, 118, 0.08);
+      --text:    #e8e4dc;
+      --text-dim:#9e9a92;
+      --serif:   'Cormorant Garamond', Georgia, serif;
+      --sans:    'Inter', system-ui, -apple-system, sans-serif;
+      --transition-duration: 600ms;
+      --slide-distance: 24px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --transition-duration: 0ms;
+        --slide-distance: 0px;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Phase Container ──────────────────────────── */
+    .phase {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      opacity: 0;
+      transform: translateY(var(--slide-distance));
+      pointer-events: none;
+      transition:
+        opacity var(--transition-duration) cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform var(--transition-duration) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 1;
+    }
+
+    .phase.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .phase.exiting {
+      opacity: 0;
+      transform: translateY(calc(var(--slide-distance) * -1));
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ── Typography ───────────────────────────────── */
+    .heading {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .body-text {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.25rem, 5vw, 1.6rem);
+      line-height: 1.65;
+      color: var(--text);
+      text-align: center;
+      max-width: 32ch;
+    }
+
+    .body-text em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hint {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      margin-top: 3rem;
+      opacity: 0;
+      animation: hintFade 1s var(--transition-duration) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hint { animation: none; opacity: 1; }
+    }
+
+    @keyframes hintFade {
+      to { opacity: 1; }
+    }
+
+    /* ── Buttons ──────────────────────────────────── */
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--gold-dim);
+      background: transparent;
+      color: var(--gold);
+      padding: 0.85rem 2.4rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 300ms ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      background: var(--gold-glow);
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn--ghost {
+      border-color: var(--text-dim);
+      color: var(--text-dim);
+    }
+
+    .btn--ghost:hover, .btn--ghost:focus-visible {
+      border-color: var(--gold-dim);
+      color: var(--gold-dim);
+      background: transparent;
+    }
+
+    .btn--whatsapp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn--whatsapp svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* ── Envelope ─────────────────────────────────── */
+    .envelope-wrapper {
+      cursor: pointer;
+      position: relative;
+      width: 160px;
+      height: 120px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 160px;
+      height: 100px;
+      margin-top: 20px;
+    }
+
+    .envelope__body {
+      position: absolute;
+      bottom: 0;
+      width: 160px;
+      height: 100px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .envelope__flap {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 80px solid transparent;
+      border-right: 80px solid transparent;
+      border-top: 60px solid var(--gold-dim);
+      z-index: 3;
+      transition: transform var(--transition-duration) cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    .envelope__flap-inner {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 78px solid transparent;
+      border-right: 78px solid transparent;
+      border-top: 58px solid var(--bg-soft);
+      z-index: 4;
+      transition: transform var(--transition-duration) cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    .envelope-wrapper.opened .envelope__flap,
+    .envelope-wrapper.opened .envelope__flap-inner {
+      transform: translateX(-50%) rotateX(180deg);
+    }
+
+    .envelope__letter {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      width: 130px;
+      height: 80px;
+      background: #1e1d24;
+      border: 1px solid rgba(201, 168, 118, 0.3);
+      border-radius: 3px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition-duration) 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-wrapper.opened .envelope__letter {
+      transform: translateX(-50%) translateY(-55px);
+    }
+
+    .envelope__letter-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 400ms 500ms ease;
+    }
+
+    .envelope-wrapper.opened .envelope__letter-lines {
+      opacity: 1;
+    }
+
+    .envelope__letter-line {
+      height: 2px;
+      background: var(--gold-dim);
+      border-radius: 1px;
+      opacity: 0.5;
+    }
+
+    .envelope__letter-line:nth-child(1) { width: 60px; }
+    .envelope__letter-line:nth-child(2) { width: 80px; }
+    .envelope__letter-line:nth-child(3) { width: 45px; }
+
+    .envelope__seal {
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 300ms ease, transform 300ms ease;
+    }
+
+    .envelope-wrapper.opened .envelope__seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .envelope__seal-inner {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--bg-soft);
+    }
+
+    .envelope-label {
+      font-family: var(--serif);
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin-top: 1.5rem;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Progress Dots ────────────────────────────── */
+    .progress {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 400ms ease;
+    }
+
+    .progress.visible {
+      opacity: 1;
+    }
+
+    .progress__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      opacity: 0.3;
+      transition: all 400ms ease;
+    }
+
+    .progress__dot.active {
+      opacity: 1;
+      background: var(--gold);
+      transform: scale(1.25);
+    }
+
+    .progress__dot.completed {
+      opacity: 0.6;
+      background: var(--gold-dim);
+    }
+
+    /* ── Subtle ambient glow ──────────────────────── */
+    .ambient {
+      position: fixed;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60vw;
+      height: 60vw;
+      max-width: 500px;
+      max-height: 500px;
+      background: radial-gradient(circle, rgba(201, 168, 118, 0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Checkpoint response ──────────────────────── */
+    .response-text {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 500ms ease;
+      margin-top: 2rem;
+    }
+
+    .response-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Accessibility ────────────────────────────── */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* ── Desktop max-width comfort ────────────────── */
+    @media (min-width: 600px) {
+      .phase { padding: 3rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- ═══ Phase 0 — "Hey..." ═══ -->
+  <section class="phase active" id="phase-0" role="button" tabindex="0" aria-label="Tap to continue">
+    <h1 class="heading">Hey...</h1>
+    <p class="hint">tap anywhere</p>
+  </section>
+
+  <!-- ═══ Phase 1 — Envelope ═══ -->
+  <section class="phase" id="phase-1" aria-label="An envelope for you">
+    <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="envelope">
+        <div class="envelope__flap"></div>
+        <div class="envelope__flap-inner"></div>
+        <div class="envelope__seal"><div class="envelope__seal-inner"></div></div>
+        <div class="envelope__body"></div>
+        <div class="envelope__letter">
+          <div class="envelope__letter-lines">
+            <div class="envelope__letter-line"></div>
+            <div class="envelope__letter-line"></div>
+            <div class="envelope__letter-line"></div>
+          </div>
+        </div>
+      </div>
+      <p class="envelope-label">for Srashti</p>
+    </div>
+  </section>
+
+  <!-- ═══ Phase 2 — Message 1 ═══ -->
+  <section class="phase" id="phase-2" role="button" tabindex="0" aria-label="Tap to continue">
+    <p class="body-text">
+      I know I overreacted.<br />
+      That wasn't fair to you.
+    </p>
+    <p class="hint">tap to continue</p>
+  </section>
+
+  <!-- ═══ Phase 3 — Message 2 ═══ -->
+  <section class="phase" id="phase-3" role="button" tabindex="0" aria-label="Tap to continue">
+    <p class="body-text">
+      This is still <em>really</em> new —<br />
+      I don't want one rough day<br />
+      to set the tone for everything.
+    </p>
+    <p class="hint">tap to continue</p>
+  </section>
+
+  <!-- ═══ Phase 4 — Message 3 ═══ -->
+  <section class="phase" id="phase-4" role="button" tabindex="0" aria-label="Tap to continue">
+    <p class="body-text">
+      I'd rather actually<br />
+      talk it through with you —<br />
+      calmly, honestly.
+    </p>
+    <p class="hint">tap to continue</p>
+  </section>
+
+  <!-- ═══ Phase 5 — Checkpoint ═══ -->
+  <section class="phase" id="phase-5" aria-label="Can we talk about it?">
+    <p class="body-text">Can we talk about it?</p>
+    <div class="btn-group" id="checkpoint-buttons">
+      <button class="btn" id="btn-yes" type="button">Yes, let's</button>
+      <button class="btn btn--ghost" id="btn-not-yet" type="button">Not yet</button>
+    </div>
+    <div class="response-text" id="checkpoint-response">
+      <p class="body-text" id="response-message"></p>
+    </div>
+  </section>
+
+  <!-- ═══ Phase 6 — Closing ═══ -->
+  <section class="phase" id="phase-6" aria-label="Final message">
+    <p class="body-text">
+      Whenever you're ready.<br />
+      I'm here.
+    </p>
+    <div class="btn-group" style="margin-top: 3rem;">
+      <button class="btn" id="btn-okay" type="button">Okay</button>
+    </div>
+  </section>
+
+  <!-- ═══ Progress Dots ═══ -->
+  <nav class="progress" id="progress" aria-label="Progress">
+    <div class="progress__dot" data-dot="0"></div>
+    <div class="progress__dot" data-dot="1"></div>
+    <div class="progress__dot" data-dot="2"></div>
+    <div class="progress__dot" data-dot="3"></div>
+    <div class="progress__dot" data-dot="4"></div>
+    <div class="progress__dot" data-dot="5"></div>
+    <div class="progress__dot" data-dot="6"></div>
+  </nav>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PHASE_COUNT = 7;
+      const TRANSITION_MS = 600;
+      let currentPhase = 0;
+      let transitioning = false;
+      let envelopeOpened = false;
+      let checkpointAnswered = false;
+
+      // ── Elements ──
+      const phases = Array.from({ length: PHASE_COUNT }, (_, i) =>
+        document.getElementById(`phase-${i}`)
+      );
+      const progress = document.getElementById('progress');
+      const dots = document.querySelectorAll('.progress__dot');
+      const envelope = document.getElementById('envelope');
+      const btnYes = document.getElementById('btn-yes');
+      const btnNotYet = document.getElementById('btn-not-yet');
+      const btnOkay = document.getElementById('btn-okay');
+      const checkpointResponse = document.getElementById('checkpoint-response');
+      const responseMessage = document.getElementById('response-message');
+      const checkpointButtons = document.getElementById('checkpoint-buttons');
+
+      // ── Transition ──
+      function goTo(nextIndex) {
+        if (transitioning || nextIndex < 0 || nextIndex >= PHASE_COUNT) return;
+        if (nextIndex === currentPhase) return;
+
+        transitioning = true;
+
+        const currentEl = phases[currentPhase];
+        const nextEl = phases[nextIndex];
+
+        currentEl.classList.add('exiting');
+        currentEl.classList.remove('active');
+
+        // Slight delay so exit starts before enter
+        setTimeout(() => {
+          nextEl.classList.add('active');
+        }, 80);
+
+        setTimeout(() => {
+          currentEl.classList.remove('exiting');
+          currentPhase = nextIndex;
+          transitioning = false;
+          updateDots();
+        }, TRANSITION_MS + 80);
+      }
+
+      function updateDots() {
+        // Show dots from phase 1 onward
+        if (currentPhase >= 1) {
+          progress.classList.add('visible');
+        } else {
+          progress.classList.remove('visible');
+        }
+        dots.forEach((dot, i) => {
+          dot.classList.remove('active', 'completed');
+          if (i === currentPhase) dot.classList.add('active');
+          else if (i < currentPhase) dot.classList.add('completed');
+        });
+      }
+
+      // ── Phase 0 — tap anywhere ──
+      phases[0].addEventListener('click', () => goTo(1));
+      phases[0].addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(1); }
+      });
+
+      // ── Phase 1 — Envelope ──
+      envelope.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+        envelope.classList.add('opened');
+
+        // Wait for animation, then auto-advance
+        setTimeout(() => goTo(2), 1200);
+      });
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          envelope.click();
+        }
+      });
+
+      // ── Phases 2-4 — tap to advance ──
+      [2, 3, 4].forEach((i) => {
+        phases[i].addEventListener('click', () => goTo(i + 1));
+        phases[i].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i + 1); }
+        });
+      });
+
+      // ── Phase 5 — Checkpoint ──
+      function handleCheckpoint(answer) {
+        if (checkpointAnswered) return;
+        checkpointAnswered = true;
+
+        if (answer === 'yes') {
+          responseMessage.textContent = "I'm glad. I'll be right there.";
+        } else {
+          responseMessage.textContent = "No pressure at all. Take your time.";
+        }
+
+        // Fade out buttons, show response
+        checkpointButtons.style.opacity = '0';
+        checkpointButtons.style.transition = 'opacity 400ms ease';
+        setTimeout(() => {
+          checkpointButtons.style.display = 'none';
+          checkpointResponse.classList.add('visible');
+        }, 400);
+
+        // Auto-advance after reading
+        setTimeout(() => goTo(6), 2800);
+      }
+
+      btnYes.addEventListener('click', (e) => { e.stopPropagation(); handleCheckpoint('yes'); });
+      btnNotYet.addEventListener('click', (e) => { e.stopPropagation(); handleCheckpoint('notyet'); });
+
+      // ── Phase 6 — Closing ──
+      btnOkay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Gentle "done" state — fades to the ambient screen
+        phases[6].style.transition = 'opacity 800ms ease';
+        phases[6].style.opacity = '0.4';
+        progress.style.opacity = '0';
+        btnOkay.disabled = true;
+        btnOkay.style.opacity = '0.3';
+      });
+
+      // ── Init ──
+      updateDots();
+    })();
+  </script>
+</body>
+</html>
